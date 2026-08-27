@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador — CG Repuestos</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ════════════════════════════════════════
+       TOKENS
+    ════════════════════════════════════════ */
+    :root {
+      --red: #E02020;
+      --dark-red: #B01818;
+      --black: #0A0A0A;
+      --dark: #111111;
+      --card: #181818;
+      --mid: #222222;
+      --border: rgba(255, 255, 255, 0.07);
+      --light: #F5F5F5;
+      --muted: #666;
+      --green: #4CAF50;
+      --amber: #f5a623;
+      --blue: #64b5f6;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--light);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ════════════════════════════════════════
+       TOP BAR (screen only)
+    ════════════════════════════════════════ */
+    .topbar {
+      height: 56px;
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      width: 30px;
+      height: 30px;
+      background: var(--red);
+      clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue';
+      font-size: 15px;
+      color: white;
+    }
+
+    .topbar-title {
+      font-family: 'Bebas Neue';
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .topbar-sep {
+      color: var(--muted);
+      margin: 0 3px;
+    }
+
+    .topbar-sub {
+      font-family: 'Bebas Neue';
+      font-size: 18px;
+      letter-spacing: 3px;
+      color: var(--red);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ════════════════════════════════════════
+       BUTTONS
+    ════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-family: 'Barlow';
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: all .18s;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255, 255, 255, .3);
+      color: var(--light);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-red:hover {
+      background: var(--dark-red);
+    }
+
+    /* ════════════════════════════════════════
+       SCREEN LAYOUT
+    ════════════════════════════════════════ */
+    .page {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 32px 36px 80px;
+    }
+
+    .sec-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 12px;
+    }
+
+    /* Meta grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .meta-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--red);
+      padding: 18px 20px;
+    }
+
+    .meta-panel h3 {
+      font-family: 'Bebas Neue';
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      color: var(--light);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      background: var(--mid);
+      border: 1px solid var(--border);
+      color: var(--light);
+      padding: 8px 10px;
+      font-family: 'Barlow';
+      font-size: 13px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      border-color: var(--red);
+    }
+
+    .field-group input::placeholder {
+      color: var(--muted);
+    }
+
+    .field-group select option {
+      background: var(--mid);
+    }
+
+    /* Search */
+    .search-section {
+      margin-bottom: 20px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    #productSearch {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      color: var(--light);
+      padding: 13px 13px 13px 40px;
+      font-family: 'Barlow';
+      font-size: 14px;
+      outline: none;
+    }
+
+    #productSearch:focus {
+      border-color: var(--red);
+    }
+
+    #productSearch::placeholder {
+      color: var(--muted);
+    }
+
+    /* Dropdown */
+    .search-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid rgba(224, 32, 32, .4);
+      border-top: none;
+      z-index: 40;
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .search-dropdown.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover,
+    .dropdown-item.hi {
+      background: var(--mid);
+    }
+
+    .di-cat {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: white;
+      background: var(--red);
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .di-name {
+      font-size: 13px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .di-add {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--red);
+      padding: 3px 9px;
+      border: 1px solid var(--red);
+      transition: all .15s;
+    }
+
+    .dropdown-item:hover .di-add {
+      background: var(--red);
+      color: white;
+    }
+
+    .dropdown-empty {
+      padding: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Table (screen) */
+    .table-section {
+      margin-bottom: 28px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: var(--mid);
+      border-bottom: 2px solid var(--red);
+    }
+
+    thead th {
+      padding: 9px 12px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    thead th.r {
+      text-align: right;
+    }
+
+    thead th.c {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .12s;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    tbody tr.empty-row td {
+      text-align: center;
+      padding: 44px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    td {
+      padding: 8px 12px;
+      vertical-align: middle;
+    }
+
+    .td-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      width: 28px;
+      text-align: center;
+    }
+
+    .td-cat {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: white;
+      background: var(--red);
+      padding: 2px 6px;
+      display: inline-block;
+    }
+
+    .td-name {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 160px;
+    }
+
+    .td-input {
+      background: var(--mid);
+      border: 1px solid var(--border);
+      color: var(--light);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 8px;
+      width: 100%;
+      outline: none;
+      transition: border-color .2s;
+      text-align: right;
+    }
+
+    .td-input:focus {
+      border-color: var(--red);
+    }
+
+    .td-input.qty {
+      width: 58px;
+      text-align: center;
+    }
+
+    .td-input.price {
+      width: 88px;
+    }
+
+    .td-input.disc {
+      width: 58px;
+    }
+
+    .td-total {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .td-del {
+      text-align: center;
+      width: 36px;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 3px 5px;
+      transition: color .15s;
+    }
+
+    .del-btn:hover {
+      color: var(--red);
+    }
+
+    /* Bottom grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .notes-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+
+    .notes-panel label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    #notes {
+      width: 100%;
+      min-height: 96px;
+      background: var(--mid);
+      border: 1px solid var(--border);
+      color: var(--light);
+      padding: 9px 11px;
+      font-family: 'Barlow';
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    #notes:focus {
+      border-color: var(--red);
+    }
+
+    .global-disc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      padding: 14px 18px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .global-disc label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .global-disc input {
+      background: var(--mid);
+      border: 1px solid var(--border);
+      color: var(--light);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 7px 10px;
+      width: 76px;
+      outline: none;
+      text-align: right;
+      transition: border-color .2s;
+    }
+
+    .global-disc input:focus {
+      border-color: var(--amber);
+    }
+
+    .global-disc .pct-sym {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Totals panel */
+    .totals-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--red);
+    }
+
+    .t-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Bebas Neue';
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+
+    .totals-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .totals-row:last-child {
+      border-bottom: none;
+    }
+
+    .t-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .t-value {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .totals-row.disc .t-label,
+    .totals-row.disc .t-value {
+      color: var(--amber);
+    }
+
+    .iva-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .iva-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .iva-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .iva-ctrl input {
+      background: var(--mid);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 7px;
+      width: 48px;
+      outline: none;
+      text-align: right;
+    }
+
+    .iva-ctrl input:focus {
+      border-color: var(--blue);
+    }
+
+    .iva-ctrl span {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--blue);
+    }
+
+    .iva-amount {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .totals-row.grand {
+      background: var(--red);
+      padding: 14px 18px;
+    }
+
+    .totals-row.grand .t-label {
+      font-family: 'Bebas Neue';
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: white;
+    }
+
+    .totals-row.grand .t-value {
+      font-size: 18px;
+      color: white;
+    }
+
+    /* ════════════════════════════════════════
+       PRINT — todo en una hoja A4
+    ════════════════════════════════════════ */
+    .print-header {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm 10mm 12mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Reset */
+      body {
+        background: white !important;
+        color: #111 !important;
+        font-family: 'Barlow', sans-serif;
+        font-size: 9pt;
+        line-height: 1.3;
+      }
+
+      /* Hide screen-only elements */
+      .topbar,
+      .search-section,
+      .del-btn,
+      .global-disc,
+      .sec-label,
+      .btn {
+        display: none !important;
+      }
+
+      /* Page wrapper */
+      .page {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+
+      /* ── PRINT HEADER ── */
+      .print-header {
+        display: flex !important;
+        align-items: flex-start;
+        justify-content: space-between;
+        border-bottom: 3px solid #E02020;
+        padding-bottom: 8pt;
+        margin-bottom: 8pt;
+      }
+
+      .ph-brand {
+        display: flex;
+        align-items: center;
+        gap: 8pt;
+      }
+
+      .ph-badge {
+        width: 32pt;
+        height: 32pt;
+        background: #E02020 !important;
+        clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Bebas Neue';
+        font-size: 16pt;
+        color: white !important;
+      }
+
+      .ph-name {
+        font-family: 'Bebas Neue';
+        font-size: 20pt;
+        letter-spacing: 2pt;
+        color: #111;
+        line-height: 1;
+      }
+
+      .ph-sub {
+        font-size: 7.5pt;
+        color: #555;
+        margin-top: 2pt;
+        letter-spacing: .5pt;
+      }
+
+      .ph-quote {
+        text-align: right;
+      }
+
+      .ph-quote-title {
+        font-family: 'Bebas Neue';
+        font-size: 18pt;
+        letter-spacing: 2pt;
+        color: #E02020 !important;
+        line-height: 1;
+      }
+
+      .ph-quote-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9pt;
+        color: #333;
+        margin-top: 2pt;
+      }
+
+      .ph-date {
+        font-size: 7.5pt;
+        color: #555;
+        margin-top: 2pt;
+      }
+
+      /* ── CLIENT + QUOTE META ── */
+      .meta-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6pt !important;
+        margin-bottom: 7pt !important;
+      }
+
+      .meta-panel {
+        background: white !important;
+        border: 1pt solid #ddd !important;
+        border-top: 2pt solid #E02020 !important;
+        padding: 6pt 8pt !important;
+      }
+
+      .meta-panel h3 {
+        font-family: 'Bebas Neue';
+        font-size: 9pt;
+        letter-spacing: 1.5pt;
+        margin-bottom: 5pt;
+        color: #111;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4pt;
+        margin-bottom: 4pt;
+      }
+
+      .field-row.single {
+        grid-template-columns: 1fr;
+      }
+
+      .field-group label {
+        font-size: 6.5pt;
+        font-weight: 700;
+        letter-spacing: 1.5pt;
+        text-transform: uppercase;
+        color: #999;
+        display: block;
+        margin-bottom: 1pt;
+      }
+
+      .field-group input,
+      .field-group select {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: .5pt solid #ccc !important;
+        color: #111 !important;
+        font-family: 'Barlow', sans-serif;
+        font-size: 8.5pt !important;
+        padding: 2pt 0 !important;
+        width: 100%;
+      }
+
+      /* ── ITEMS TABLE ── */
+      .table-section {
+        margin-bottom: 6pt;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead tr {
+        background: #E02020 !important;
+        border-bottom: none !important;
+      }
+
+      thead th {
+        padding: 4pt 5pt !important;
+        font-size: 7pt !important;
+        font-weight: 700;
+        letter-spacing: 1pt;
+        text-transform: uppercase;
+        color: white !important;
+        text-align: left;
+      }
+
+      thead th.r {
+        text-align: right !important;
+      }
+
+      thead th.c {
+        text-align: center !important;
+      }
+
+      tbody tr {
+        border-bottom: .5pt solid #e8e8e8 !important;
+        background: transparent !important;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #fafafa !important;
+      }
+
+      tbody tr.empty-row {
+        display: none;
+      }
+
+      td {
+        padding: 3.5pt 5pt !important;
+        vertical-align: middle;
+        color: #111 !important;
+      }
+
+      .td-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 7pt !important;
+        color: #aaa !important;
+        text-align: center;
+        width: 16pt;
+      }
+
+      .td-cat {
+        font-size: 6.5pt !important;
+        font-weight: 700;
+        letter-spacing: 1pt;
+        background: #E02020 !important;
+        color: white !important;
+        padding: 1.5pt 4pt !important;
+      }
+
+      .td-name {
+        font-size: 8.5pt !important;
+        font-weight: 600;
+      }
+
+      .td-input {
+        background: transparent !important;
+        border: none !important;
+        color: #111 !important;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8pt !important;
+        padding: 0 !important;
+        text-align: right;
+        width: auto;
+      }
+
+      .td-input.qty {
+        text-align: center;
+      }
+
+      .td-total {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8.5pt !important;
+        font-weight: 700 !important;
+        text-align: right;
+        color: #111 !important;
+      }
+
+      .td-del {
+        display: none !important;
+      }
+
+      /* ── BOTTOM SECTION ── */
+      .bottom-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 170pt !important;
+        gap: 8pt !important;
+        margin-top: 6pt;
+        align-items: start;
+      }
+
+      /* Notes */
+      .notes-panel {
+        background: white !important;
+        border: .5pt solid #ddd !important;
+        padding: 6pt 8pt !important;
+      }
+
+      .notes-panel label {
+        font-size: 6.5pt !important;
+        font-weight: 700;
+        letter-spacing: 1.5pt;
+        text-transform: uppercase;
+        color: #999 !important;
+        display: block;
+        margin-bottom: 4pt;
+      }
+
+      #notes {
+        background: transparent !important;
+        border: none !important;
+        color: #333 !important;
+        font-size: 8pt !important;
+        font-family: 'Barlow', sans-serif;
+        padding: 0 !important;
+        resize: none;
+        width: 100%;
+        min-height: auto !important;
+      }
+
+      /* Totals */
+      .totals-panel {
+        background: white !important;
+        border: .5pt solid #ddd !important;
+        border-top: 2pt solid #E02020 !important;
+        page-break-inside: avoid;
+      }
+
+      .t-header {
+        padding: 4pt 8pt !important;
+        border-bottom: .5pt solid #eee !important;
+        font-family: 'Bebas Neue';
+        font-size: 9pt;
+        letter-spacing: 1.5pt;
+        color: #111;
+      }
+
+      .totals-row {
+        display: flex !important;
+        justify-content: space-between;
+        padding: 3.5pt 8pt !important;
+        border-bottom: .5pt solid #eee !important;
+      }
+
+      .t-label {
+        font-size: 7.5pt !important;
+        color: #555 !important;
+        font-weight: 600;
+        letter-spacing: .5pt;
+      }
+
+      .t-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8pt !important;
+        color: #111 !important;
+      }
+
+      .totals-row.disc .t-label {
+        color: #c87800 !important;
+      }
+
+      .totals-row.disc .t-value {
+        color: #c87800 !important;
+      }
+
+      .iva-row {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3.5pt 8pt !important;
+        border-bottom: .5pt solid #eee !important;
+      }
+
+      .iva-lbl {
+        font-size: 7.5pt !important;
+        color: #1565c0 !important;
+      }
+
+      .iva-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 2pt;
+      }
+
+      .iva-ctrl input {
+        background: transparent !important;
+        border: none !important;
+        color: #1565c0 !important;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 7.5pt !important;
+        padding: 0 !important;
+        width: 20pt;
+        text-align: right;
+      }
+
+      .iva-ctrl span {
+        font-size: 7.5pt !important;
+        color: #1565c0 !important;
+      }
+
+      .iva-amount {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8pt !important;
+        color: #1565c0 !important;
+      }
+
+      .totals-row.grand {
+        background: #E02020 !important;
+        padding: 6pt 8pt !important;
+      }
+
+      .totals-row.grand .t-label {
+        font-family: 'Bebas Neue';
+        font-size: 12pt !important;
+        letter-spacing: 1.5pt;
+        color: white !important;
+      }
+
+      .totals-row.grand .t-value {
+        font-size: 13pt !important;
+        color: white !important;
+        font-weight: 700;
+      }
+
+      /* ── PRINT FOOTER ── */
+      .print-footer {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-top: .5pt solid #ddd;
+        margin-top: 8pt;
+        padding-top: 6pt;
+        font-size: 7pt;
+        color: #999;
+      }
+
+      .pf-firma {
+        border-top: .5pt solid #aaa;
+        width: 120pt;
+        text-align: center;
+        padding-top: 3pt;
+        font-size: 7pt;
+        color: #666;
+        margin-top: 18pt;
+      }
+
+      /* Prevent orphans */
+      thead {
+        display: table-header-group;
+      }
+
+      tr {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 0 14px;
+      }
+
+      .page {
+        padding: 16px 14px 60px;
+      }
+
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print footer — hidden on screen */
+    .print-footer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ════ TOP BAR (screen) ════ -->
+  <div class="topbar">
+    <a href="index.html" class="topbar-logo">
+      <div class="logo-badge">CG</div>
+      <span class="topbar-title">Repuestos</span>
+      <span class="topbar-sep">/</span>
+      <span class="topbar-sub">Cotizador</span>
+    </a>
+    <div class="topbar-actions">
+      <a href="index.html" class="btn btn-ghost">← Catálogo</a>
+      <button class="btn btn-ghost" onclick="clearAll()">🗑 Limpiar</button>
+      <button class="btn btn-red" onclick="window.print()">🖨 Imprimir / PDF</button>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- ════ PRINT HEADER (solo en impresión) ════ -->
+    <div class="print-header">
+      <div class="ph-brand">
+        <div class="ph-badge">CG</div>
+        <div>
+          <div class="ph-name">CG Repuestos</div>
+          <div class="ph-sub">
+            Quito, Ecuador &nbsp;·&nbsp; 0960 809 770 / 0968 601 925<br>
+            alexandercantos161@gmail.com
+          </div>
+        </div>
+      </div>
+      <div class="ph-quote">
+        <div class="ph-quote-title">Cotización</div>
+        <div class="ph-quote-num" id="ph-num"></div>
+        <div class="ph-date" id="ph-date"></div>
+      </div>
+    </div>
+
+    <!-- ════ DATOS ════ -->
+    <div class="meta-grid">
+
+      <div class="meta-panel">
+        <h3>Datos del Cliente</h3>
+        <div class="field-row single">
+          <div class="field-group">
+            <label>Nombre / Empresa</label>
+            <input type="text" id="clientName" placeholder="Ej: Distribuidora ABC S.A.">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>RUC / CI</label>
+            <input type="text" id="clientRuc" placeholder="0000000000001">
+          </div>
+          <div class="field-group">
+            <label>Teléfono</label>
+            <input type="text" id="clientPhone" placeholder="0999 000 000">
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field-group">
+            <label>Dirección</label>
+            <input type="text" id="clientAddress" placeholder="Ciudad, Provincia">
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-panel">
+        <h3>Datos de la Cotización</h3>
+        <div class="field-row">
+          <div class="field-group">
+            <label>N° Cotización</label>
+            <input type="text" id="quoteNum" readonly style="color:var(--red);cursor:default;">
+          </div>
+          <div class="field-group">
+            <label>Fecha</label>
+            <input type="date" id="quoteDate">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Válida hasta</label>
+            <input type="date" id="quoteValidity">
+          </div>
+          <div class="field-group">
+            <label>Condición de pago</label>
+            <select id="paymentCond">
+              <option>Contado</option>
+              <option>Transferencia bancaria</option>
+              <option>15 días</option>
+              <option>30 días</option>
+              <option>Crédito</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field-group">
+            <label>Vendedor</label>
+            <input type="text" id="seller" placeholder="Nombre del vendedor">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ BUSCADOR ════ -->
+    <div class="search-section">
+      <div class="sec-label">// Agregar Productos</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="productSearch" placeholder="Escribe el nombre o categoría del producto y presiona Enter…"
+          autocomplete="off" oninput="onSearch()" onkeydown="onSearchKey(event)" onfocus="showDropdown()"
+          onblur="hideDropdown()">
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+    </div>
+
+    <!-- ════ TABLA ÍTEMS ════ -->
+    <div class="table-section">
+      <div class="sec-label">// Ítems de la Cotización</div>
+      <div class="table-wrap">
+        <table id="quoteTable">
+          <thead>
+            <tr>
+              <th class="c">#</th>
+              <th>Cat.</th>
+              <th>Producto / Descripción</th>
+              <th class="r">P. Unit. ($)</th>
+              <th class="c">Cant.</th>
+              <th class="c">Desc. (%)</th>
+              <th class="r">Total ($)</th>
+              <th class="c"></th>
+            </tr>
+          </thead>
+          <tbody id="quoteBody">
+            <tr class="empty-row">
+              <td colspan="8">Busca un producto arriba para comenzar la cotización</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ BOTTOM ════ -->
+    <div class="bottom-grid">
+
+      <!-- Izquierda -->
+      <div>
+        <div class="notes-panel">
+          <label>Observaciones / Condiciones</label>
+          <textarea id="notes" placeholder="Condiciones de entrega, garantías, instrucciones especiales…"></textarea>
+        </div>
+
+        <div class="global-disc">
+          <label>Descuento Global</label>
+          <input type="number" id="globalDisc" min="0" max="100" step="0.5" value="0" oninput="recalc()"
+            placeholder="0">
+          <span class="pct-sym">%</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--muted);">Sobre subtotal</span>
+        </div>
+      </div>
+
+      <!-- Totales -->
+      <div>
+        <div class="totals-panel">
+          <div class="t-header">Resumen de Cotización</div>
+
+          <div class="totals-row">
+            <span class="t-label">Subtotal bruto</span>
+            <span class="t-value" id="tSubtotal">$0.00</span>
+          </div>
+
+          <div class="totals-row disc" id="discItemRow" style="display:none;">
+            <span class="t-label">Desc. por ítem</span>
+            <span class="t-value" id="tItemDisc">-$0.00</span>
+          </div>
+
+          <div class="totals-row disc" id="discGlobalRow" style="display:none;">
+            <span class="t-label">Desc. global (<span id="gDiscPct">0</span>%)</span>
+            <span class="t-value" id="tGlobalDisc">-$0.00</span>
+          </div>
+
+          <div class="totals-row">
+            <span class="t-label">Base imponible</span>
+            <span class="t-value" id="tBase">$0.00</span>
+          </div>
+
+          <div class="iva-row">
+            <span class="iva-lbl">IVA</span>
+            <div class="iva-ctrl">
+              <input type="number" id="ivaRate" value="15" min="0" max="100" oninput="recalc()">
+              <span>%</span>
+            </div>
+            <span class="iva-amount" id="tIva">$0.00</span>
+          </div>
+
+          <div class="totals-row grand">
+            <span class="t-label">TOTAL</span>
+            <span class="t-value" id="tTotal">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bottom-grid -->
+
+    <!-- ════ PRINT FOOTER (solo en impresión) ════ -->
+    <div class="print-footer">
+      <div>
+        <div>Cotización generada por CG Repuestos — Quito, Ecuador</div>
+        <div>Esta cotización no constituye una factura. Precios sujetos a cambio sin previo aviso.</div>
+      </div>
+      <div>
+        <div class="pf-firma">Firma y sello</div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+  <script>
+    /* ═══ CATÁLOGO ═══ */
+    const CATALOG = [
+      { id: 1, name: 'Sensor de Presión de Aceite Meierli', cat: 'Sensor', price: 0 },
+      { id: 2, name: 'Módulo DSE 4520 MKII', cat: 'Módulo', price: 0 },
+      { id: 3, name: 'Fuel Filter B10-AL 496', cat: 'Filtro', price: 0 },
+      { id: 4, name: 'Fuel Filter 500FG', cat: 'Filtro', price: 0 },
+      { id: 5, name: 'Tarjeta AVR Shaluo AS440', cat: 'AVR', price: 0 },
+      { id: 6, name: 'Tarjeta AVR Shaluo SX460', cat: 'AVR', price: 0 },
+      { id: 7, name: 'Módulo DSE 7420 MKII', cat: 'Módulo', price: 0 },
+      { id: 8, name: 'Filtro Oil', cat: 'Filtro', price: 0 },
+      { id: 9, name: 'Filtro Fuel', cat: 'Filtro', price: 0 },
+      { id: 10, name: 'Filtro Separador Fuel', cat: 'Filtro', price: 0 },
+      { id: 11, name: 'Caneca de Aceite', cat: 'Lubricante', price: 0 },
+      { id: 12, name: 'Caneca de Refrigerante', cat: 'Lubricante', price: 0 },
+      { id: 13, name: 'Filtro de Aire', cat: 'Filtro', price: 0 },
+      { id: 14, name: 'Insumos', cat: 'Insumos', price: 0 },  
+      { id: 15, name: 'Movilizacion', cat: 'Movilizacion', price: 0 },
+      { id: 16, name: 'Mano de Obra', cat: 'Mano de Obra', price: 0 },
+      { id: 17, name: 'Extras', cat: 'Extras', price: 0 },
+      { id: 18, name: '1/2 Caneca de Aceite', cat: 'Lubricante', price: 0 },
+      { id: 19, name: '1/2 Caneca de Refrigerante', cat: 'Lubricante', price: 0 },
+      { id: 20, name: 'Galon de Refrigerante', cat: 'Lubricante', price: 0 },
+      { id: 21, name: 'Galon de Aceite', cat: 'Lubricante', price: 0 },
+      { id: 22, name: 'Limpieza de Radiador', cat: 'Limpieza', price: 0 },
+      { id: 23, name: 'Bisagras', cat: 'Repuesto', price: 0 },
+      { id: 24, name: 'Mano de Obra de colocacion de Modulo', cat: 'Repuesto', price: 0 },
+      { id: 25, name: 'Mano de Obra del mantenimiento preventivo del generador', cat: 'Mano de Obra', price: 0 },
+      { id: 26, name: 'Desmontamiento de cabina para lavado de radiador', cat: 'Limpieza', price: 0 },
+
+    ];
+
+    /* ═══ ESTADO ═══ */
+    let items = [];
+    let hiIdx = -1;
+    let uidCnt = 0;
+
+    /* ═══ INIT ═══ */
+    (function init() {
+      const num = 'CG-' + new Date().getFullYear() + '-' +
+        String(Math.floor(Math.random() * 9000) + 1000);
+      document.getElementById('quoteNum').value = num;
+
+      const today = new Date();
+      const validity = new Date(today);
+      validity.setDate(today.getDate() + 15);
+
+      const fmt = d => d.toISOString().split('T')[0];
+      document.getElementById('quoteDate').value = fmt(today);
+      document.getElementById('quoteValidity').value = fmt(validity);
+
+      // Sync print header
+      document.getElementById('ph-num').textContent = 'N°: ' + num;
+      document.getElementById('ph-date').textContent =
+        'Fecha: ' + today.toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        '   ·   Válida 15 días';
+    })();
+
+    /* ═══ SEARCH ═══ */
+    function getQuery() {
+      return document.getElementById('productSearch').value.trim().toLowerCase();
+    }
+    function getFiltered() {
+      const q = getQuery();
+      if (!q) return CATALOG;
+      return CATALOG.filter(p =>
+        p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)
+      );
+    }
+    function showDropdown() { renderDD(); document.getElementById('searchDropdown').classList.add('open'); }
+    function hideDropdown() { setTimeout(() => { document.getElementById('searchDropdown').classList.remove('open'); hiIdx = -1; }, 160); }
+    function onSearch() { hiIdx = -1; renderDD(); document.getElementById('searchDropdown').classList.add('open'); }
+
+    function renderDD() {
+      const dd = document.getElementById('searchDropdown');
+      const list = getFiltered();
+      if (!list.length) {
+        dd.innerHTML = '<div class="dropdown-empty">Sin resultados</div>';
+        return;
+      }
+      dd.innerHTML = list.map((p, i) =>
+        `<div class="dropdown-item${i === hiIdx ? ' hi' : ''}" onmousedown="addProduct(${p.id})">
+        <span class="di-cat">${p.cat}</span>
+        <span class="di-name">${p.name}</span>
+        <span class="di-add">+ Agregar</span>
+      </div>`
+      ).join('');
+    }
+
+    function onSearchKey(e) {
+      const list = getFiltered();
+      if (e.key === 'ArrowDown') { e.preventDefault(); hiIdx = Math.min(hiIdx + 1, list.length - 1); renderDD(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); hiIdx = Math.max(hiIdx - 1, -1); renderDD(); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        const p = hiIdx >= 0 ? list[hiIdx] : list.length === 1 ? list[0] : null;
+        if (p) addProduct(p.id);
+      }
+      else if (e.key === 'Escape') { document.getElementById('searchDropdown').classList.remove('open'); }
+    }
+
+    /* ═══ ADD / REMOVE ═══ */
+    function addProduct(id) {
+      const p = CATALOG.find(x => x.id === id);
+      if (!p) return;
+      const uid = ++uidCnt;
+      items.push({ uid, product: p, qty: 1, price: p.price, disc: 0 });
+      document.getElementById('productSearch').value = '';
+      document.getElementById('searchDropdown').classList.remove('open');
+      renderTable();
+      recalc();
+      if (p.price === 0) {
+        setTimeout(() => { const el = document.querySelector(`#row-${uid} .price-input`); if (el) el.focus(); }, 50);
+      }
+    }
+
+    function removeItem(uid) {
+      items = items.filter(x => x.uid !== uid);
+      renderTable(); recalc();
+    }
+
+    /* ═══ RENDER TABLE ═══ */
+    function renderTable() {
+      const tbody = document.getElementById('quoteBody');
+      if (!items.length) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Busca un producto arriba para comenzar la cotización</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map((item, idx) => `
+      <tr id="row-${item.uid}">
+        <td class="td-num">${idx + 1}</td>
+        <td><span class="td-cat">${item.product.cat}</span></td>
+        <td class="td-name">${item.product.name}</td>
+        <td style="text-align:right">
+          <input class="td-input price price-input" type="number" min="0" step="0.01"
+                 value="${item.price > 0 ? item.price.toFixed(2) : ''}"
+                 placeholder="0.00"
+                 oninput="updateItem(${item.uid},'price',this.value)">
+        </td>
+        <td style="text-align:center">
+          <input class="td-input qty" type="number" min="1" step="1"
+                 value="${item.qty}"
+                 oninput="updateItem(${item.uid},'qty',this.value)">
+        </td>
+        <td style="text-align:center">
+          <input class="td-input disc" type="number" min="0" max="100" step="0.5"
+                 value="${item.disc > 0 ? item.disc : ''}"
+                 placeholder="0"
+                 oninput="updateItem(${item.uid},'disc',this.value)">
+        </td>
+        <td class="td-total" id="line-${item.uid}">${lineTotal(item)}</td>
+        <td class="td-del"><button class="del-btn" onclick="removeItem(${item.uid})" title="Eliminar">✕</button></td>
+      </tr>
+    `).join('');
+    }
+
+    function lineTotal(item) {
+      const base = item.price * item.qty;
+      return '$' + (base - base * (item.disc / 100)).toFixed(2);
+    }
+
+    function updateItem(uid, field, val) {
+      const item = items.find(x => x.uid === uid);
+      if (!item) return;
+      if (field === 'price') item.price = parseFloat(val) || 0;
+      if (field === 'qty') item.qty = Math.max(1, parseInt(val) || 1);
+      if (field === 'disc') item.disc = Math.min(100, Math.max(0, parseFloat(val) || 0));
+      const cell = document.getElementById('line-' + uid);
+      if (cell) cell.textContent = lineTotal(item);
+      recalc();
+    }
+
+    /* ═══ RECALCULATE ═══ */
+    function recalc() {
+      let subtotal = 0, itemDiscAmt = 0;
+      items.forEach(item => {
+        const base = item.price * item.qty;
+        subtotal += base;
+        itemDiscAmt += base * (item.disc / 100);
+      });
+
+      const afterItem = subtotal - itemDiscAmt;
+      const gPct = parseFloat(document.getElementById('globalDisc').value) || 0;
+      const gAmt = afterItem * (gPct / 100);
+      const base = afterItem - gAmt;
+      const ivaPct = parseFloat(document.getElementById('ivaRate').value) || 0;
+      const ivaAmt = base * (ivaPct / 100);
+      const total = base + ivaAmt;
+
+      document.getElementById('tSubtotal').textContent = '$' + subtotal.toFixed(2);
+      document.getElementById('tBase').textContent = '$' + base.toFixed(2);
+      document.getElementById('tIva').textContent = '$' + ivaAmt.toFixed(2);
+      document.getElementById('tTotal').textContent = '$' + total.toFixed(2);
+
+      const discItemRow = document.getElementById('discItemRow');
+      if (itemDiscAmt > 0) {
+        discItemRow.style.display = '';
+        document.getElementById('tItemDisc').textContent = '-$' + itemDiscAmt.toFixed(2);
+      } else { discItemRow.style.display = 'none'; }
+
+      const discGlobalRow = document.getElementById('discGlobalRow');
+      if (gPct > 0) {
+        discGlobalRow.style.display = '';
+        document.getElementById('tGlobalDisc').textContent = '-$' + gAmt.toFixed(2);
+        document.getElementById('gDiscPct').textContent = gPct;
+      } else { discGlobalRow.style.display = 'none'; }
+    }
+
+    /* ═══ CLEAR ═══ */
+    function clearAll() {
+      if (!items.length || confirm('¿Limpiar todos los ítems?')) {
+        items = []; uidCnt = 0;
+        document.getElementById('globalDisc').value = 0;
+        document.getElementById('productSearch').value = '';
+        renderTable(); recalc();
+      }
+    }
+  </script>
+</body>
+
+</html>
